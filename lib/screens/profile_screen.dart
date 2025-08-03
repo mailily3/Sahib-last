@@ -241,44 +241,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // Method to fix activities by specific organizer name
-  Future<void> _fixActivitiesByOrganizer(String organizerName) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
-    try {
-      print('Debug: Fixing activities with organizer name: $organizerName');
-
-      // Get activities with specific organizer name
-      final activitiesQuery =
-          await FirebaseFirestore.instance
-              .collection('activities')
-              .where('organizer', isEqualTo: organizerName)
-              .get();
-
-      print(
-        'Debug: Found ${activitiesQuery.docs.length} activities with organizer: $organizerName',
-      );
-
-      for (var doc in activitiesQuery.docs) {
-        var data = doc.data();
-        if (data['creatorId'] == null) {
-          print('Debug: Fixing activity ${doc.id} - Name: ${data['name']}');
-
-          // Add creatorId to this activity
-          await doc.reference.update({'creatorId': user.uid});
-
-          print('Debug: Successfully added creatorId to activity ${doc.id}');
-        }
-      }
-
-      // Reload activities after fixing
-      loadUserDataAndActivities();
-    } catch (e) {
-      print('Debug: Error fixing activities: $e');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -383,52 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             SizedBox(height: 20),
             activities.isEmpty
                 ? Column(
-                  children: [
-                    Text('لا توجد أنشطة'),
-                    SizedBox(height: 10),
-                    ElevatedButton(
-                      onPressed: _fixExistingActivities,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: Text('إصلاح الأنشطة الموجودة'),
-                    ),
-                    SizedBox(height: 10),
-                    Text('أو اختر اسم المنظم:', style: TextStyle(fontSize: 16)),
-                    SizedBox(height: 10),
-                    // Add buttons for common organizer names
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ElevatedButton(
-                          onPressed:
-                              () => _fixActivitiesByOrganizer('منظم غير معروف'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Text('منظم غير معروف'),
-                        ),
-                        ElevatedButton(
-                          onPressed: () => _fixActivitiesByOrganizer('Zaid'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Text('Zaid'),
-                        ),
-                        ElevatedButton(
-                          onPressed: () => _fixActivitiesByOrganizer('زيد'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.purple,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Text('زيد'),
-                        ),
-                      ],
-                    ),
-                  ],
+                  children: [Text('لا توجد أنشطة'), SizedBox(height: 10)],
                 )
                 : ListView.builder(
                   shrinkWrap: true,
