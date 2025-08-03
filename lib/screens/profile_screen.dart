@@ -209,38 +209,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
   }
 
-  // Method to fix existing activities by adding creatorId
-  Future<void> _fixExistingActivities() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
-    try {
-      // Get all activities
-      final allActivitiesQuery =
-          await FirebaseFirestore.instance.collection('activities').get();
-
-      for (var doc in allActivitiesQuery.docs) {
-        var data = doc.data();
-
-        // Check if this activity doesn't have creatorId but has organizer matching user name
-        if (data['creatorId'] == null &&
-            data['organizer'] == userData?['name']) {
-          print('Debug: Fixing activity ${doc.id} - Name: ${data['name']}');
-
-          // Add creatorId to this activity
-          await doc.reference.update({'creatorId': user.uid});
-
-          print('Debug: Successfully added creatorId to activity ${doc.id}');
-        }
-      }
-
-      // Reload activities after fixing
-      loadUserDataAndActivities();
-    } catch (e) {
-      print('Debug: Error fixing activities: $e');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -344,9 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(height: 20),
             activities.isEmpty
-                ? Column(
-                  children: [Text('لا توجد أنشطة'), SizedBox(height: 10)],
-                )
+                ? Column(children: [Text('لا توجد أنشطة')])
                 : ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
